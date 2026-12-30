@@ -1,29 +1,42 @@
 <img src="https://raw.githubusercontent.com/bzcoperator/slab/main/custom_components/slab/brand/icon@2x.png" width="112" alt="Slab logo">
 
-# Slab: recipes on your smart display
+# Slab
 
-Share a recipe from your phone and cook from it on your Nest Hub, one step at a time.
+Slab is a Home Assistant integration that takes a recipe from your phone and puts it on your Nest Hub, one step at a time.
 
-![Cooking](images/cooking.png)
+For over four years, my Nest Hub showed me the time. That was it. Meanwhile I was standing right next to it, cooking from my phone or a tablet.
 
-Open a recipe on your phone, share it to the Home Assistant app, and Slab:
+Now I find a recipe on a website, tap share and pick Home Assistant. A few seconds later it's on the Hub, and I can put the phone away.
 
-1. reads the recipe from the page,
-2. has your own Home Assistant AI rewrite it into short steps, in metric if you like,
-3. opens it on your display, with the amounts for each step, timers, scaling and a list of recent recipes.
+![Slab on step 2 of a recipe](images/cooking.png)
 
-| Get ready | Your recipes |
+## What it does to a recipe
+
+This is how recipes are usually written:
+
+> Tip the potatoes into your largest roasting tray, drizzle over 2 tablespoons of the olive oil, then add the garlic and a teaspoon of the salt and give everything a really good toss (I use my hands for this!). Pop the tray in the oven for 25 minutes, and in the meantime you can get on with the chicken.
+
+The screen above is the same step in Slab. It reads the recipe from the page, leaves out the chatter, and has the AI you set up in Home Assistant rewrite it as short steps. Cups and ounces become grams, unless you tell it not to.
+
+## Things I wanted while cooking
+
+- **Amounts where you need them.** Each step shows how much goes in, so there's no scrolling back to the ingredient list.
+- **Timers inside the step.** Tap the 25 min and it starts. It keeps counting on screen while you move on to the next step.
+- **No interruptions.** Share another recipe while you're cooking and it waits in a small bar until you want it.
+- **Half or triple.** Scale the amounts before you start. Oven times stay as they are.
+- **The last ten recipes.** Star the good ones and they stay.
+
+| Before you start | Your recipes |
 |---|---|
-| ![Get ready](images/get-ready.png) | ![Recipes](images/recipes.png) |
+| ![Ingredients to get ready](images/get-ready.png) | ![Recent recipes](images/recipes.png) |
 
-## You need
+It's not a recipe manager. There's no library to look after and no other app to run.
 
-- Home Assistant 2026.10.4 or newer
-- A Google Cast display that Home Assistant already knows. Tested on a Nest Hub.
+## What you need
+
+- Home Assistant 2026.10.4 or newer, with its app on your phone
+- A Nest Hub. Other Google Cast displays should work, but I've only tried mine.
 - An AI in Home Assistant that supports AI Tasks, such as Google Gemini, OpenAI or Ollama
-- The Home Assistant app on your phone
-
-The display opens Home Assistant directly, so it has to be on the same network.
 
 <!-- ha-marketplace:exclude-start -->
 ## Install
@@ -44,15 +57,24 @@ To install by hand, copy the folder `custom_components/slab` into the `custom_co
 
 Or go to **Settings > Devices & services > Add integration** and choose **Slab**. Then pick your display and your AI. Leave the AI empty to use Home Assistant's default.
 
-## Use
+Then open a recipe on your phone and share it to Home Assistant.
 
-- **From your phone:** share a recipe page to Home Assistant.
-- **When a site blocks Home Assistant:** your phone tells you. Select the recipe text and share that instead. Slab does not work around blocks.
-- **From a button, or by voice:** use the action `slab.show_recipes` in an automation. It opens your list of recipes, or the newest one with `show: newest`.
+To open your recipes without the phone, use the action `slab.show_recipes` in an automation. Mine runs when I hold a Zigbee button.
 
-## Settings
+## When it doesn't work
 
-Go to **Settings > Devices & services > Slab** and choose **Configure**.
+**The site blocks Home Assistant.** Some do, and Slab doesn't try to sneak past them. Your phone tells you. Select the recipe text on the page and share that instead.
+
+**The display stays blank.** It has to reach Home Assistant over your home network, not through a public address. Fill in the local address under **Configure**.
+
+**The AI got something wrong.** It happens. Check any temperature or time that matters for food safety against the original.
+
+Anything else, [open an issue](https://github.com/bzcoperator/slab/issues) and tell me which display and which AI you use.
+
+<details>
+<summary><b>All settings</b></summary>
+
+Under **Settings > Devices & services > Slab > Configure**:
 
 | Setting | Default |
 |---|---|
@@ -66,21 +88,21 @@ Go to **Settings > Devices & services > Slab** and choose **Configure**.
 | Notify the phone when something goes wrong | On |
 | Home Assistant address, if the display stays blank | Found automatically |
 
-To choose another display or AI, open the three-dot menu there and choose **Reconfigure**.
+To change the display or the AI, use **Reconfigure** in the three-dot menu.
 
-## Good to know
+</details>
 
-- The recipe text goes to the AI you choose. Nothing else is sent anywhere.
-- The display can't log in, so its pages have a long random address. Anyone with that address can see, star and remove recipes, and nothing else.
-- The page is opened with [DashCast](https://github.com/stestagg/dashcast), a Cast app that the display loads from the internet by itself. You don't have to install it.
-- The AI can make mistakes. Check temperatures and times that matter for food safety.
+<details>
+<summary><b>Privacy, and how it works</b></summary>
 
-## Problems
+Slab runs on your own Home Assistant, and your recipes are stored there. The recipe pages only open on your home network.
 
-Report them on the [issues page](https://github.com/bzcoperator/slab/issues), with your display, your AI and anything about Slab in your Home Assistant log.
+Three things use the internet: fetching the recipe page, your AI if it's a cloud one, and [DashCast](https://github.com/stestagg/dashcast), the small app the Hub loads to open the page. You don't have to install DashCast.
 
-To remove Slab, delete it under **Settings > Devices & services**. This also deletes your saved recipes. Then uninstall it in the Marketplace.
+If you delete Slab from Home Assistant, your saved recipes go with it.
 
-## Credits
+</details>
 
-The look is inspired by the Open Edge theme. The font is [IBM Plex Mono](https://github.com/IBM/plex), under the SIL Open Font License.
+## Thanks
+
+To the Open Edge theme, which inspired the look, and to [IBM Plex Mono](https://github.com/IBM/plex) for the font (SIL Open Font License).

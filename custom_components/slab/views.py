@@ -1,31 +1,48 @@
 """The pages the display loads.
 
 A display can't log in, so the address holds a long random token instead. It gives access
-to the recipes only.
+to the recipes only, and only from the home network.
 """
 
 from http import HTTPStatus
+from ipaddress import ip_address
+import logging
 from typing import TYPE_CHECKING
 
 from aiohttp import web
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.http import KEY_HASS, HomeAssistantView
+from homeassistant.helpers.network import is_cloud_connection
+from homeassistant.util.network import is_local
 
 from .const import DOMAIN
 
 if TYPE_CHECKING:
     from .kitchen import Kitchen
 
+_LOGGER = logging.getLogger(__name__)
 BASE = f"/api/{DOMAIN}/{{token}}"
 HEADERS = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
+
+
+def from_home(hass: HomeAssistant, remote: str | None) -> bool:
+    """Whether a request comes from the home network. The same rule as for local webhooks."""
+    if is_cloud_connection(hass):
+        return False
+    try:
+        return is_local(ip_address(remote or ""))
+    except ValueError:
+        return False
 
 
 def _kitchen(request: web.Request, token: str) -> Kitchen:
     hass: HomeAssistant = request.app[KEY_HASS]
     for entry in hass.config_entries.async_loaded_entries(DOMAIN):
         if entry.runtime_data.allows(token):
-            return entry.runtime_data
+            if from_home(hass, request.remote):
+                return entry.runtime_data
+            _LOGGER.warning("Refused to open a recipe page from outside the home network (%s)", request.remote)
     raise web.HTTPNotFound
 
 

@@ -2,8 +2,9 @@
 
 import asyncio
 import json
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, PropertyMock, patch
 
+from aiohttp import web
 from homeassistant import config_entries
 from homeassistant.core import Context
 from homeassistant.data_entry_flow import FlowResultType
@@ -13,6 +14,7 @@ import pytest
 
 from custom_components.slab import ai as ai_module, display, reader
 from custom_components.slab.kitchen import shared_recipe
+from custom_components.slab.views import from_home
 from custom_components.slab.texts import TEXTS
 
 from .conftest import DISPLAY, RECIPE
@@ -234,6 +236,31 @@ async def test_pages(hass, entry, hass_client_no_auth):
     assert (await (await client.get(f"{base}/recipes")).json())[0]["star"] is True
     await client.post(f"{base}/recipes", json={"id": "lemon-potatoes", "remove": True})
     assert await (await client.get(f"{base}/recipes")).json() == []
+
+
+@pytest.mark.parametrize(("remote", "allowed"), [
+    ("192.168.1.30", True), ("10.0.0.5", True), ("127.0.0.1", True), ("fd00::5", True),
+    ("8.8.8.8", False), ("2606:4700::1", False), ("", False), (None, False), ("nonsense", False),
+])
+def test_only_from_home(hass, remote, allowed):
+    assert from_home(hass, remote) is allowed
+
+
+async def test_outside_is_refused(hass, entry, hass_client_no_auth, caplog):
+    await entry.runtime_data.recipes.async_add(RECIPE)
+    client = await hass_client_no_auth()
+    base = "/api/slab/secret"
+
+    async def statuses():
+        return [(await client.get(f"{base}/page")).status, (await client.get(f"{base}/recipes")).status,
+                (await client.post(f"{base}/recipes", json={"id": "lemon-potatoes", "remove": True})).status]
+    with patch.object(web.BaseRequest, "remote", new_callable=PropertyMock, return_value="8.8.8.8"):
+        assert await statuses() == [404, 404, 404]
+    assert "8.8.8.8" in caplog.text and "secret" not in caplog.text.split("Refused")[1].splitlines()[0]
+    with patch("custom_components.slab.views.is_cloud_connection", return_value=True):  # through Nabu Casa
+        assert await statuses() == [404, 404, 404]
+    assert len(entry.runtime_data.recipes.all) == 1
+    assert await statuses() == [200, 200, 200]
 
 
 async def test_what_is_kept(hass, entry, hass_storage):
