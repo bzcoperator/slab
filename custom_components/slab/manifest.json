@@ -1,0 +1,15 @@
+{
+  "domain": "slab",
+  "name": "Slab",
+  "after_dependencies": ["mobile_app"],
+  "codeowners": ["@bzcoperator"],
+  "config_flow": true,
+  "dependencies": ["ai_task", "cast", "http"],
+  "documentation": "https://github.com/bzcoperator/slab",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/bzcoperator/slab/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

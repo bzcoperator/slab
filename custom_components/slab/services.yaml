@@ -1,0 +1,10 @@
+show_recipes:
+  fields:
+    show:
+      default: list
+      selector:
+        select:
+          translation_key: show
+          options:
+            - list
+            - newest

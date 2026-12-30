@@ -1,0 +1,102 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Share a recipe from the Home Assistant app on your phone and cook from it on your display.",
+        "data": {
+          "display": "Display",
+          "ai_task": "AI"
+        },
+        "data_description": {
+          "display": "A Google Cast display, such as a Nest Hub.",
+          "ai_task": "Rewrites recipes into short steps. Leave empty to use Home Assistant's default AI."
+        }
+      },
+      "reconfigure": {
+        "data": {
+          "display": "Display",
+          "ai_task": "AI"
+        },
+        "data_description": {
+          "display": "A Google Cast display, such as a Nest Hub.",
+          "ai_task": "Rewrites recipes into short steps. Leave empty to use Home Assistant's default AI."
+        }
+      }
+    },
+    "error": {
+      "no_default_ai": "Home Assistant has no default AI yet. Choose one here."
+    },
+    "abort": {
+      "reconfigure_successful": "Saved."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "units": "Units",
+          "recipe_language": "Translate recipes to",
+          "language": "Language on the display",
+          "keep": "Recipes to keep",
+          "idle_hours": "Go back to the clock after",
+          "volume": "Timer sound",
+          "shares": "Open recipes shared from phones",
+          "phones": "Only from these phones",
+          "notify": "Notify the phone when something goes wrong",
+          "url": "Home Assistant address"
+        },
+        "data_description": {
+          "recipe_language": "Leave empty to keep each recipe in its own language.",
+          "keep": "Starred recipes are always kept, on top of these.",
+          "idle_hours": "Without a touch. In the middle of a recipe it waits at least 4 hours, and a running timer keeps it open.",
+          "volume": "0 turns the sound off.",
+          "phones": "Leave empty for every phone with the Home Assistant app.",
+          "url": "Leave empty to find it automatically. Fill it in if the display stays blank, for example http://192.168.1.10:8123."
+        }
+      }
+    },
+    "error": {
+      "bad_address": "Enter only the address, for example http://192.168.1.10:8123."
+    }
+  },
+  "selector": {
+    "units": {
+      "options": {
+        "metric": "Metric",
+        "original": "As in the recipe"
+      }
+    },
+    "show": {
+      "options": {
+        "list": "List of recipes",
+        "newest": "Newest recipe"
+      }
+    }
+  },
+  "services": {
+    "show_recipes": {
+      "name": "Show recipes",
+      "description": "Opens your recipes on the display.",
+      "fields": {
+        "show": {
+          "name": "Show",
+          "description": "What to open."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "display_unavailable": {
+      "message": "{display} is not available."
+    },
+    "display_failed": {
+      "message": "{display} did not open the page."
+    },
+    "no_address": {
+      "message": "Home Assistant does not know its own address. Fill it in under the settings of Slab."
+    },
+    "not_set_up": {
+      "message": "Slab is not set up."
+    }
+  }
+}

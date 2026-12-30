@@ -1,0 +1,102 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Partilhe uma receita a partir da app Home Assistant no telemóvel e cozinhe com ela no ecrã.",
+        "data": {
+          "display": "Ecrã",
+          "ai_task": "IA"
+        },
+        "data_description": {
+          "display": "Um ecrã Google Cast, como o Nest Hub.",
+          "ai_task": "Reescreve as receitas em passos curtos. Deixe vazio para usar a IA predefinida do Home Assistant."
+        }
+      },
+      "reconfigure": {
+        "data": {
+          "display": "Ecrã",
+          "ai_task": "IA"
+        },
+        "data_description": {
+          "display": "Um ecrã Google Cast, como o Nest Hub.",
+          "ai_task": "Reescreve as receitas em passos curtos. Deixe vazio para usar a IA predefinida do Home Assistant."
+        }
+      }
+    },
+    "error": {
+      "no_default_ai": "O Home Assistant ainda não tem uma IA predefinida. Escolha uma aqui."
+    },
+    "abort": {
+      "reconfigure_successful": "Guardado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "units": "Unidades",
+          "recipe_language": "Traduzir receitas para",
+          "language": "Idioma no ecrã",
+          "keep": "Receitas a guardar",
+          "idle_hours": "Voltar ao relógio após",
+          "volume": "Som dos temporizadores",
+          "shares": "Abrir receitas partilhadas dos telemóveis",
+          "phones": "Só destes telemóveis",
+          "notify": "Avisar o telemóvel quando algo falha",
+          "url": "Endereço do Home Assistant"
+        },
+        "data_description": {
+          "recipe_language": "Deixe vazio para manter cada receita no seu idioma.",
+          "keep": "As receitas com estrela ficam sempre, além destas.",
+          "idle_hours": "Sem toques. A meio de uma receita espera pelo menos 4 horas, e um temporizador ativo mantém-na aberta.",
+          "volume": "0 desliga o som.",
+          "phones": "Deixe vazio para todos os telemóveis com a app Home Assistant.",
+          "url": "Deixe vazio para o encontrar automaticamente. Preencha se o ecrã ficar em branco, por exemplo http://192.168.1.10:8123."
+        }
+      }
+    },
+    "error": {
+      "bad_address": "Introduza só o endereço, por exemplo http://192.168.1.10:8123."
+    }
+  },
+  "selector": {
+    "units": {
+      "options": {
+        "metric": "Métricas",
+        "original": "Como na receita"
+      }
+    },
+    "show": {
+      "options": {
+        "list": "Lista de receitas",
+        "newest": "Receita mais recente"
+      }
+    }
+  },
+  "services": {
+    "show_recipes": {
+      "name": "Mostrar receitas",
+      "description": "Abre as suas receitas no ecrã.",
+      "fields": {
+        "show": {
+          "name": "Mostrar",
+          "description": "O que abrir."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "display_unavailable": {
+      "message": "{display} não está disponível."
+    },
+    "display_failed": {
+      "message": "{display} não abriu a página."
+    },
+    "no_address": {
+      "message": "O Home Assistant não sabe o seu próprio endereço. Preencha-o nas definições do Slab."
+    },
+    "not_set_up": {
+      "message": "O Slab não está configurado."
+    }
+  }
+}
