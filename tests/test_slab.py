@@ -18,7 +18,7 @@ from pychromecast.error import RequestFailed, UnsupportedNamespace
 from custom_components.slab import ai as ai_module
 from custom_components.slab import const, display, page, reader
 from custom_components.slab.kitchen import shared_recipe
-from custom_components.slab.texts import TEXTS
+from custom_components.slab.texts import LANGUAGES, TEXTS
 from custom_components.slab.views import from_home
 
 from .conftest import DISPLAY, RECIPE
@@ -131,7 +131,9 @@ def test_translations_match():
         for n in ("en", "pt")
     )
     assert keys(en) == keys(pt)
-    assert TEXTS["en"].keys() == TEXTS["pt"].keys()
+    assert TEXTS.keys() == LANGUAGES.keys()
+    for texts in TEXTS.values():
+        assert texts.keys() == TEXTS["en"].keys() and all(texts.values())
 
 
 # ---------- shares ----------
@@ -468,6 +470,91 @@ def test_timers(text, low, high):
     _, timers = page.mark(f"Bake {text}, then rest.")
     assert timers == [(text, low * 60, high * 60)]
     assert page.total(text) == (low * 60, high * 60)
+
+
+@pytest.mark.parametrize(
+    ("text", "low", "high"),
+    [
+        ("20 minutos", 20, 20),
+        ("2 horas y media", 150, 150),
+        ("media hora", 30, 30),
+        ("10 o 12 minutos", 10, 12),
+        ("20 minutes", 20, 20),
+        ("2 heures", 120, 120),
+        ("1 heure 30", 90, 90),
+        ("1 heure et demie", 90, 90),
+        ("demi-heure", 30, 30),
+        ("1 heure et 15 minutes", 75, 75),
+        ("20 à 25 minutes", 20, 25),
+        ("30 secondes", 0.5, 0.5),
+        ("20 Minuten", 20, 20),
+        ("20 bis 25 Minuten", 20, 25),
+        ("1 Stunde und 10 Minuten", 70, 70),
+        ("2 Stunden", 120, 120),
+        ("1 1/2 Stunden", 90, 90),
+        ("anderthalb Stunden", 90, 90),
+        ("halbe Stunde", 30, 30),
+        ("1 Std. 15 Min", 75, 75),
+        ("1 hr. 15 min", 75, 75),
+        ("30 Sekunden", 0.5, 0.5),
+        ("20 minuti", 20, 20),
+        ("1 minuto", 1, 1),
+        ("1 ora", 60, 60),
+        ("2 ore", 120, 120),
+        ("1 ora e mezza", 90, 90),
+        ("mezz'ora", 30, 30),
+        ("20 minuten", 20, 20),
+        ("1 uur", 60, 60),
+        ("anderhalf uur", 90, 90),
+        ("half uur", 30, 30),
+        ("10 tot 15 minuten", 10, 15),
+    ],
+)
+def test_timers_in_other_languages(text, low, high):
+    _, timers = page.mark(html.escape(f"X {text}, y."))
+    assert [t[1:] for t in timers] == [(low * 60, high * 60)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "2 EL Öl",
+        "1 Prise Salz",
+        "2 cucchiai d'olio",
+        "2 cuillères à soupe d'huile",
+        "1 c. à café de sel",
+        "3 cucharadas de aceite",
+        "2 eetlepels olie",
+    ],
+)
+def test_spoons_in_other_languages(text):
+    """The unit is part of the amount, in bold, and the name follows without its article."""
+    chip = html.unescape(page.chip(text))
+    amount, name = re.fullmatch(
+        r"<span class=chip><b><i [^>]+>\d</i> (.+?)</b>(.+)</span>", chip
+    ).groups()
+    assert (
+        f"{amount} {name}".split()[-1]
+        in ("Öl", "Salz", "olio", "huile", "sel", "aceite", "olie")
+        and " " not in name
+    )
+
+
+def test_words_that_are_not_times():
+    assert [t[0] for t in page.mark("Rest 2 hours. 15 minutes later, serve.")[1]] == [
+        "2 hours",
+        "15 minutes",
+    ]
+    for text in (
+        "Add 2 oranges",
+        "2 minced onions",
+        "3 Secchi",
+        "4 hearts of romaine",
+        "2 Orecchiette",
+        "Teilen in 2 Teile",
+        "3 Elstar",
+    ):
+        assert not page.mark(text)[1] and "<b>" not in page.mark(text)[0], text
 
 
 def test_time_followed_by_an_amount():

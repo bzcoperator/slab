@@ -33,7 +33,7 @@ It reads the recipe from the page, leaves out the chatter, and has the AI you se
 | Each step shows how much goes in, so you rarely need it. It's there when you do. | Share another recipe while you're cooking and it waits in a small bar until you want it. |
 | **The last ten recipes** | **Recipes in your language** |
 | ![List of recent and starred recipes](images/recipes.png) | ![A step of a tomato rice recipe in Portuguese](images/portuguese.png) |
-| Star the good ones and they stay. A recipe you're halfway through is blue, and opens where you left it. | Recipes stay in the language they were written in, or get translated to yours. The buttons are in English or Portuguese for now. |
+| Star the good ones and they stay. A recipe you're halfway through is blue, and opens where you left it. | Recipes stay in the language they were written in, or get translated to yours. The buttons speak English, German, Spanish, French, Italian or Portuguese. |
 
 It's not a recipe manager. There's no library to look after and no other app to run.
 
@@ -72,9 +72,11 @@ To open your recipes without the phone, use the action `slab.show_recipes` in an
 
 **The display stays blank.** It has to reach Home Assistant over your home network, not through a public address. Fill in the local address under **Configure**.
 
-**A step has no timer button.** Slab finds times written in English, Portuguese and Spanish. In other languages the recipe works, but most timers don't show up yet. Translating recipes to one of those three, under **Configure**, gets around it.
+**A step has no timer button.** Slab finds times written in English, German, Spanish, French, Italian, Dutch and Portuguese. In other languages the recipe works, but most timers don't show up. Having recipes translated, under **Configure**, gets around it.
 
 **The AI got something wrong.** It happens. Check any temperature or time that matters for food safety against the original.
+
+**The translation sounds odd.** I speak English and Portuguese. If you know better in your language, tell me or send a fix.
 
 Anything else, [open an issue](https://github.com/bzcoperator/slab/issues) and tell me which display and which AI you use.
 
@@ -87,7 +89,7 @@ Under **Settings > Devices & services > Slab > Configure**:
 |---|---|
 | Units: metric, or as in the recipe | Metric |
 | Translate recipes to another language | Off |
-| Language on the display: English or Portuguese | Your Home Assistant language, or English |
+| Language on the display: English, German, Spanish, French, Italian or Portuguese | Your Home Assistant language, or English |
 | Recipes to keep, on top of the starred ones | 10 |
 | Go back to the clock after | 1 hour |
 | Timer sound | 100% |

@@ -43,22 +43,37 @@ def split_steps(steps):
 
 
 NUM = r"\d+(?:[.,]\d+)?(?:\s?[¼½¾⅓⅔⅛]|\s\d/\d|/\d)?|[¼½¾⅓⅔⅛]"
+# Words in English, Portuguese, Spanish, French, German, Italian and Dutch
 UNIT = (
     r"(?:kg|g|ml|cl|dl|l|°\s?[CF]|cm|mm|inch(?:es)?|cups?|fl\.?\s?oz|oz|ounces?|lbs?|pounds?|tsp|tbsp|teaspoons?|tablespoons?|pinch(?:es)?"
-    r"|c\.\s?(?:de\s)?(?:sopa|ch[áa])|colher(?:es)?(?:\sde\s(?:sopa|ch[áa]))?)"
+    r"|c\.\s?(?:de\s)?(?:sopa|ch[áa])|colher(?:es)?(?:\sde\s(?:sopa|ch[áa]))?"
+    r"|cucharad(?:it)?as?|cdas?|cdtas?|tazas?|pizcas?"
+    r"|c\.\s?à\s?(?:s(?:oupe)?|c(?:afé)?)\b\.?|cuill[eè]res?\sà\s(?:soupe|café)|tasses?|pincées?"
+    r"|EL|TL|Esslöffel|Teelöffel|Tassen?|Prisen?"
+    r"|cucchia(?:io|i|ini|ino)|tazz[ae]|pizzic(?:o|hi)"
+    r"|eetlepels?|theelepels?|kopjes?|snufjes?)"
 )
 HOUR, MIN, SEC = (
-    r"(?:hours?|hrs?|horas?|h)",
-    r"(?:minutes?|mins?|minutos?)",
-    r"(?:seconds?|secs?|segundos?)",
+    r"(?:hours?|hrs?|horas?|heures?|Stunden?|Std|or[ae]|uur|uren|h)",
+    r"(?:minutes?|mins?|minutos?|Minuten?|minut[io]|minuut)",
+    r"(?:seconds?|secs?|segundos?|secondes?|Sekunden?|Sek|second[io]|seconden)",
 )
+OVERNIGHT = r"\b(?:overnight|days?|dias?|noite|d[ií]as?|noche|jours?|nuit|Tage?n?|Nacht|giorn[io]|notte|dag(?:en)?)\b"
+AND = r"(?:and|e|y|et|und|en)"
+HALF = r"(?:and a half|e meia|y media|et demie|e mezz[ao])"
+HALF_HOUR = (
+    r"(?:half an hour|meia hora|media hora|demi-heure|halbe Stunde"
+    r"|mezz(?:'|’|&#x27;)?\s?ora|half\s?uur)"
+)
+HOUR_AND_HALF = r"(?:(?:andert|einein)halb(?:e|en)?\sStunden?|anderhalf\suur)"
+TO = r"(?:-|–|to|or|a|ou|à|o|bis|oder|tot|of)"
 N = rf"(?:{NUM})"
-RANGE = rf"(?:\s?(?:-|–|to|or|a|ou)\s?{N})?"
+RANGE = rf"(?:\s?{TO}\s?{N})?"
 MARK = re.compile(
-    # 1h30, 1 h 30 min, 1 1/2 hours, 1 hora e meia, half an hour, 20-25 min
-    rf"(?P<time>\b(?:(?P<hh>\d{{1,2}})\s?h\s?(?P<mm>[0-5]\d)(?:\s?{MIN})?(?!\w)(?!\s?{UNIT}(?!\w))"
-    rf"|(?P<halfhour>half an hour|meia hora)\b"
-    rf"|(?P<h>{N}){RANGE}\s?{HOUR}\b(?:,?\s?(?:and|e)?\s?(?P<hm>\d+)\s?{MIN}\b|\s(?P<half>and a half|e meia)\b)?"
+    # 1h30, 1 heure 30, 1 h 30 min, 1 1/2 hours, 1 hora e meia, half an hour, 20-25 min
+    rf"(?P<time>\b(?:(?P<hh>\d{{1,2}})\s?h(?:eures?)?\s?(?P<mm>[0-5]\d)(?:\s?{MIN})?(?!\w)(?!\s?{UNIT}(?!\w))"
+    rf"|(?P<halfhour>{HALF_HOUR})\b|(?P<ninety>{HOUR_AND_HALF})\b"
+    rf"|(?P<h>{N}){RANGE}\s?{HOUR}\b(?:(?:(?<=Std)\.|(?<=hr)\.|,)?\s?{AND}?\s?(?P<hm>\d+)\s?{MIN}\b|\s(?P<half>{HALF})\b)?"
     rf"|(?P<m>{N}){RANGE}\s?{MIN}\b|(?P<s>{N}){RANGE}\s?{SEC}\b))"
     rf"|(?P<qty>(?<![\w&#])(?:{NUM})(?:\s?[-–]\s?(?:{NUM}))?\s?{UNIT}(?!\w))",
     re.IGNORECASE,
@@ -67,7 +82,12 @@ STOP = set(
     """the and for with into from until large small medium fresh ground light dark brown lean hot cold
 extra whole serve plus each other taste optional cut chopped sliced diced minced peeled
 para com dos das uma uns umas grande grandes pequeno pequena fresco fresca picado picada quanto baste servir
-tsp tbsp teaspoon tablespoon cup colher colheres sopa cha pinch""".split()
+tsp tbsp teaspoon tablespoon cup colher colheres sopa cha pinch
+con los las del una unos unas fresca frescas grandes cucharada cucharadas cucharadita taza
+avec les des aux une dans frais fraîche soupe café cuillère cuillères pincée
+und der die das den dem mit ein eine einen etwas frisch frische große kleine esslöffel teelöffel prise tasse
+della delle degli fresco fresche grandi cucchiaio cucchiai cucchiaino tazza
+het een van met vers verse grote kleine eetlepel theelepel""".split()
 )
 FRACTION = {"¼": 0.25, "½": 0.5, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": 0.125}
 
@@ -98,7 +118,7 @@ def fraction(number, fallback):
 def scalable(text):
     """Wrap the first amount so the page can multiply it."""
     for m in re.finditer(
-        rf"(?<![\w&#])({NUM})(?:(?:\s?[-–]\s?|\s(?:a|to)\s)({NUM}))?", text
+        rf"(?<![\w&#])({NUM})(?:(?:\s?[-–]\s?|\s(?:a|to|à|bis|tot)\s)({NUM}))?", text
     ):
         after = text[m.end() :]
         # "1,000 g" and "1.000 ml" are a thousand; "1,250 kg" is not
@@ -127,12 +147,14 @@ def span(m):
     """Low and high seconds of a duration such as "20-25 min" or "1 h 30 min"."""
     if m["halfhour"]:
         return 1800, 1800
+    if m["ninety"]:
+        return 5400, 5400
     if m["hh"]:
         seconds = int(m["hh"]) * 3600 + int(m["mm"]) * 60
         return seconds, seconds
     unit = 3600 if m["h"] else 60 if m["m"] else 1
     first = value(m["h"] or m["m"] or m["s"])
-    second = re.match(rf"{N}\s?(?:-|–|to|or|a|ou)\s?({N})", m["time"], re.IGNORECASE)
+    second = re.match(rf"{N}\s?{TO}\s?({N})", m["time"], re.IGNORECASE)
     last = max(first, value(second[1])) if second else first
     extra = int(m["hm"] or 0) * 60 + (1800 if m["half"] else 0)
     return int(first * unit) + extra, int(last * unit) + extra
@@ -141,7 +163,7 @@ def span(m):
 def total(text):
     """Low and high seconds for "55 min + 1-2 h marinating", or None if any part has no number."""
     text = re.sub(r"\([^)]*\)", "", str(text or ""))
-    if re.search(r"\b(?:overnight|days?|dias?|noite)\b", text, re.IGNORECASE):
+    if re.search(OVERNIGHT, text, re.IGNORECASE):
         return None
     found = [
         next((m for m in MARK.finditer(part) if m["time"]), None)
@@ -230,7 +252,7 @@ def chip(item):
     )
     if not m:
         return f"<span class=chip>{scalable(html.escape(item))}</span>"
-    name = re.sub(r"^(?:of|de)\s+", "", m[2])
+    name = re.sub(r"^(?:(?:of|de|di)\s+|d['’])", "", m[2])
     return f"<span class=chip><b>{scalable(html.escape(m[1]))}</b>{html.escape(name)}</span>"
 
 

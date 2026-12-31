@@ -2,9 +2,14 @@
 
 Slab uses [semantic versioning](https://semver.org): the last number goes up for fixes, the middle one for new features, and the first one when an update needs something from you.
 
-## 0.1.1
+## 0.2.0
 
-Mostly timers and amounts. If you cook from recipes that say "1 1/2 hours", please update.
+Four new languages, and important fixes for timers and amounts. If you cook from recipes that say "1 1/2 hours", please update.
+
+### New
+
+- The display now also speaks German, Spanish, French and Italian. Choose the language under **Configure**.
+- Timers and spoon measures are recognised in recipes in Spanish, French, German, Italian and Dutch.
 
 ### Fixes
 

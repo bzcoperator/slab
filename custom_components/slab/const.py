@@ -3,7 +3,7 @@
 from typing import Final
 
 DOMAIN: Final = "slab"
-VERSION: Final = "0.1.1"
+VERSION: Final = "0.2.0"
 
 EVENT_SHARE: Final = "mobile_app.share"
 
