@@ -8,7 +8,7 @@ For over four years, my Nest Hub showed me the time. That was it. Meanwhile I wa
 
 Now I find a recipe on a website, tap share and pick Home Assistant. A few seconds later it's on the Hub, and I can put the phone away.
 
-![Slab on a Nest Hub in a kitchen, on step 2 of a recipe](images/kitchen.jpg)
+![A recipe is shared from a phone to Home Assistant, opens on a Nest Hub in the kitchen, and is cooked step by step](images/demo.gif)
 
 ## What it does to a recipe
 
