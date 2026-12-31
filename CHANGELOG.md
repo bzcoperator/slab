@@ -2,6 +2,20 @@
 
 Slab uses [semantic versioning](https://semver.org): the last number goes up for fixes, the middle one for new features, and the first one when an update needs something from you.
 
+## 0.1.1
+
+Mostly timers and amounts. If you cook from recipes that say "1 1/2 hours", please update.
+
+### Fixes
+
+- "1/2 hour" and "1 1/2 hours" no longer start a 2-hour timer. "1½ hours", "1h30", "1 hora e meia" and "half an hour" now get a timer too.
+- Doubling "1,000 g" gives 2000 g instead of 2 g, and "00 flour" stays 00.
+- A timer nobody turns off stops ringing after 10 minutes, and the display goes back to the clock later.
+- Two recipes with the same name from different sites are both kept. Before, the second replaced the first, even with a star.
+- Sites with an older text encoding no longer lose their accents.
+- More sites are read correctly: those that also list related recipes, and those built inside one large form.
+- Sharing a short piece of recipe text works. Before, nothing happened.
+
 ## 0.1.0
 
 The first release. Share a recipe from the Home Assistant app on your phone and cook from it on your Nest Hub, one step at a time.

@@ -145,6 +145,7 @@ def test_translations_match():
         ({"entered": "", "text": "Potatoes", "url": LINK}, ("", LINK)),  # iPhone
         ({"text": TEXT, "url": LINK}, (TEXT.strip(), LINK)),
         ({"text": "Milk, eggs"}, ("", "")),
+        ({"text": "Whisk 3 eggs. " * 8}, (("Whisk 3 eggs. " * 8).strip(), "")),
         ({"url": "file:///etc/passwd"}, ("", "")),
         ({"text": None, "url": None}, ("", "")),
     ],
@@ -439,6 +440,112 @@ def test_units_of_the_recipe():
     assert (
         page_text.count("class=q") == 2 and "<b>350 °F</b>" in page_text
     )  # an oven is not scaled
+
+
+@pytest.mark.parametrize(
+    ("text", "low", "high"),
+    [
+        ("1 1/2 hours", 90, 90),
+        ("1/2 hour", 30, 30),
+        ("1½ hours", 90, 90),
+        ("1.5 h", 90, 90),
+        ("2½ min", 2.5, 2.5),
+        ("1h30", 90, 90),
+        ("1h30min", 90, 90),
+        ("1 h 30 min", 90, 90),
+        ("1 hour, 20 minutes", 80, 80),
+        ("1 hora e meia", 90, 90),
+        ("meia hora", 30, 30),
+        ("half an hour", 30, 30),
+        ("1 hour and a half", 90, 90),
+        ("20 to 25 minutes", 20, 25),
+        ("2-2 1/2 hours", 120, 150),
+        ("5 or 6 min", 5, 6),
+        ("30 seconds", 0.5, 0.5),
+    ],
+)
+def test_timers(text, low, high):
+    _, timers = page.mark(f"Bake {text}, then rest.")
+    assert timers == [(text, low * 60, high * 60)]
+    assert page.total(text) == (low * 60, high * 60)
+
+
+def test_time_followed_by_an_amount():
+    _, timers = page.mark("Rest 1 h 30 g sugar")
+    assert [t[0] for t in timers] == ["1 h"]
+
+
+@pytest.mark.parametrize(
+    ("text", "amounts"),
+    [
+        ("1,000 g beef", "1000"),
+        ("1.000 ml de leite", "1000"),
+        ("1,250 kg batatas", "1.25"),
+        ("0,125 g saffron", "0.125"),
+        ("Tipo 00 flour, 500 g", "500"),
+        ("5% fat yoghurt, 200 g", "200"),
+        ("1 (400 g) tin", "1"),
+        ("1-2 eggs", "1-2"),
+        ("1 1/2 cups milk", "1.5"),
+        ("12,500 g flour", "12500"),
+    ],
+)
+def test_amounts(text, amounts):
+    assert re.findall(r'data-v="([^"]+)"', page.scalable(text)) == [amounts]
+
+
+async def test_same_name_other_recipe(hass, entry):
+    recipes = entry.runtime_data.recipes
+    pancakes = {**RECIPE, "title": "Pancakes"}
+    assert (
+        await recipes.async_add(pancakes, "https://a.example/p?utm_source=x#top")
+        == "pancakes"
+    )
+    await recipes.async_star("pancakes", True)
+    assert await recipes.async_add(pancakes, "https://b.example/p") == "pancakes-2"
+    assert (
+        await recipes.async_add(
+            {**pancakes, "title": "Pancakes, easy"}, "https://a.example/p?fbclid=1"
+        )
+        == "pancakes"
+    )
+    assert {(e["id"], e["star"]) for e in recipes.all} == {
+        ("pancakes", True),
+        ("pancakes-2", False),
+    }
+    # Shared as text: the same ingredients are the same recipe, others are not
+    other = {**RECIPE, "title": "Pancakes", "ingredients": ["3 bananas", "1 cup oats"]}
+    assert await recipes.async_add(other) == "pancakes-3"
+    assert await recipes.async_add(other) == "pancakes-3"
+    # Titles in another alphabet leave little for an id
+    assert await recipes.async_add(
+        {**RECIPE, "title": "Борщ 1"}
+    ) != await recipes.async_add({**RECIPE, "title": "Суп 1"})
+
+
+async def test_old_encoding(hass, entry, opened, ai, phone, aioclient_mock):
+    body = (
+        '<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"><p>'
+        + "Açúcar e pão. " * 30
+    )
+    aioclient_mock.get(
+        LINK, content=body.encode("latin-1"), headers={"Content-Type": "text/html"}
+    )
+    await share(hass, url=LINK)
+    assert "Açúcar e pão." in ai.call_args.kwargs["instructions"]
+
+
+def test_related_recipes_and_forms():
+    full = {
+        "@type": "http://schema.org/Recipe",
+        "name": "Real",
+        "recipeInstructions": "Fry.",
+    }
+    data, _ = reader.parse(
+        f'<script type="application/ld+json">{json.dumps([{"@type": "Recipe", "name": "Teaser"}, full])}</script>'
+    )
+    assert data["name"] == "Real"
+    assert "story" in reader.parse("<form><p>" + "story " * 80 + "</form>")[1]
 
 
 async def test_what_is_kept(hass, entry, hass_storage):

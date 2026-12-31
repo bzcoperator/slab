@@ -34,6 +34,7 @@ from .const import (
     DOMAIN,
     MAX_TEXT,
     MIN_TEXT,
+    MIN_TEXT_ALONE,
 )
 from .display import async_open
 from .page import PageBuilder
@@ -59,7 +60,8 @@ def shared_recipe(data: Mapping[str, Any]) -> tuple[str, str]:
         link = found[0].rstrip(".,;)\"'")
     if not link.startswith(("http://", "https://")):
         link = ""
-    return text[:MAX_TEXT] if len(text) > MIN_TEXT else "", link
+    enough = MIN_TEXT if link else MIN_TEXT_ALONE
+    return text[:MAX_TEXT] if len(text) > enough else "", link
 
 
 class Kitchen:
@@ -195,7 +197,7 @@ class Kitchen:
                 return "ai_failed"
         if recipe is None:
             return "no_recipe"
-        rid = await self.recipes.async_add(recipe)
+        rid = await self.recipes.async_add(recipe, link)
         try:
             await self.async_show(rid)
         except HomeAssistantError as err:

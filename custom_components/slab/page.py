@@ -52,10 +52,13 @@ HOUR, MIN, SEC = (
     r"(?:minutes?|mins?|minutos?)",
     r"(?:seconds?|secs?|segundos?)",
 )
-N = r"\d+(?:[.,]\d+)?"
-RANGE = r"(?:\s?(?:-|–|to|a)\s?\d+(?:[.,]\d+)?)?"
+N = rf"(?:{NUM})"
+RANGE = rf"(?:\s?(?:-|–|to|or|a|ou)\s?{N})?"
 MARK = re.compile(
-    rf"(?P<time>\b(?:(?P<h>{N}){RANGE}\s?{HOUR}\b(?:\s?(?:and|e)?\s?(?P<hm>\d+)\s?{MIN}\b)?"
+    # 1h30, 1 h 30 min, 1 1/2 hours, 1 hora e meia, half an hour, 20-25 min
+    rf"(?P<time>\b(?:(?P<hh>\d{{1,2}})\s?h\s?(?P<mm>[0-5]\d)(?:\s?{MIN})?(?!\w)(?!\s?{UNIT}(?!\w))"
+    rf"|(?P<halfhour>half an hour|meia hora)\b"
+    rf"|(?P<h>{N}){RANGE}\s?{HOUR}\b(?:,?\s?(?:and|e)?\s?(?P<hm>\d+)\s?{MIN}\b|\s(?P<half>and a half|e meia)\b)?"
     rf"|(?P<m>{N}){RANGE}\s?{MIN}\b|(?P<s>{N}){RANGE}\s?{SEC}\b))"
     rf"|(?P<qty>(?<![\w&#])(?:{NUM})(?:\s?[-–]\s?(?:{NUM}))?\s?{UNIT}(?!\w))",
     re.IGNORECASE,
@@ -94,43 +97,45 @@ def fraction(number, fallback):
 
 def scalable(text):
     """Wrap the first amount so the page can multiply it."""
-
-    def swap(m):
-        parts = [value(m[1])] + ([value(m[2])] if m[2] else [])
-        metric = re.match(
-            r"\s?(?:k?g|[cdm]?l|cm|mm)\b", m.string[m.end() :], re.IGNORECASE
-        )
+    for m in re.finditer(
+        rf"(?<![\w&#])({NUM})(?:(?:\s?[-–]\s?|\s(?:a|to)\s)({NUM}))?", text
+    ):
+        after = text[m.end() :]
+        # "1,000 g" and "1.000 ml" are a thousand; "1,250 kg" is not
+        big = re.match(r"\s?(?:g|ml)\b", after, re.IGNORECASE)
+        parts = [
+            value(re.sub(r"^([1-9]\d{0,2})[.,](\d{3})$", r"\1\2", n) if big else n)
+            for n in m.groups()
+            if n
+        ]
+        if not any(parts) or re.match(r"\s?%", after):  # "00 flour", "5% fat yoghurt"
+            continue
+        metric = re.match(r"\s?(?:k?g|[cdm]?l|cm|mm)\b", after, re.IGNORECASE)
         shown = (
             m[0]
             if metric
             else re.sub(r"\d+[.,]\d+", lambda d: fraction(value(d[0]), d[0]), m[0])
         )
         return (
-            f'<i class=q data-v="{"-".join(f"{p:.4g}" for p in parts)}"'
-            f"{' data-m=1' if metric else ''}>{shown}</i>"
+            f'{text[: m.start()]}<i class=q data-v="{"-".join(f"{p:.6g}" for p in parts)}"'
+            f"{' data-m=1' if metric else ''}>{shown}</i>{after}"
         )
-
-    return re.sub(
-        rf"(?<![\w&#])({NUM})(?:(?:\s?[-–]\s?|\s(?:a|to)\s)({NUM}))?",
-        swap,
-        text,
-        count=1,
-    )
+    return text
 
 
 def span(m):
     """Low and high seconds of a duration such as "20-25 min" or "1 h 30 min"."""
-
-    def num(k):
-        return float((m[k] or "0").replace(",", "."))
-
+    if m["halfhour"]:
+        return 1800, 1800
+    if m["hh"]:
+        seconds = int(m["hh"]) * 3600 + int(m["mm"]) * 60
+        return seconds, seconds
     unit = 3600 if m["h"] else 60 if m["m"] else 1
-    first = num("h") + num("m") + num("s")
-    second = re.match(rf"{N}\s?(?:-|–|to|a)\s?({N})", m["time"])
-    last = float(second[1].replace(",", ".")) if second else first
-    return int(first * unit + num("hm") * 60), int(
-        max(first, last) * unit + num("hm") * 60
-    )
+    first = value(m["h"] or m["m"] or m["s"])
+    second = re.match(rf"{N}\s?(?:-|–|to|or|a|ou)\s?({N})", m["time"], re.IGNORECASE)
+    last = max(first, value(second[1])) if second else first
+    extra = int(m["hm"] or 0) * 60 + (1800 if m["half"] else 0)
+    return int(first * unit) + extra, int(last * unit) + extra
 
 
 def total(text):

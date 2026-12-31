@@ -159,6 +159,7 @@ function chime(ctx, at, level) {
 }
 function wake() { try { sound = sound || new AudioContext(); sound.resume(); } catch (e) {} }
 // Every 6 seconds while a timer is done, a little louder each time; a newly finished one starts over
+const RING = 10 * 60e3;                          // nobody came: stop ringing, the timer stays on screen for an hour
 let rings = 0, rungAt = 0, ended = 0;
 function ring(count) {
   if (count > ended) rings = rungAt = 0;
@@ -192,6 +193,11 @@ function drawTimers() {
   tick();
 }
 function tick() {
+  if (timers.some(t => t.end <= now() - HOUR)) {
+    timers = timers.filter(t => t.end > now() - HOUR);
+    save();
+    return drawTimers();
+  }
   const time = clock(now()), ready = eta(), pills = all('.pill'), running = {};
   const write = (el, text) => { if (el.textContent !== text) el.textContent = text; };
   all('.clock').forEach(c => write(c, time));
@@ -203,7 +209,7 @@ function tick() {
     pills[i].classList.toggle('end', !s);
   });
   all('.t').forEach((b, k) => { b.classList.toggle('run', k in running); write($('span', b), running[k] || b.dataset.l); });
-  ring(timers.filter(t => t.end <= now()).length);
+  ring(timers.filter(t => t.end <= now() && t.end > now() - RING).length);
   if (receiver && !timers.length && now() - touched > IDLE[cooking() ? 'cooking' : 'other']) { save(); receiver.stop(); receiver = null; }
 }
 

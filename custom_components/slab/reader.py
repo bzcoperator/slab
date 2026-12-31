@@ -45,7 +45,6 @@ class _Page(HTMLParser):
         "nav",
         "footer",
         "header",
-        "form",
         "iframe",
     }
 
@@ -83,7 +82,11 @@ def _find_recipe(node: Any) -> dict[str, Any] | None:
                 return found
     elif isinstance(node, dict):
         kind = node.get("@type")
-        if "Recipe" in (kind if isinstance(kind, list) else [kind]):
+        kinds = kind if isinstance(kind, list) else [kind]
+        # Pages also list related recipes, without their steps
+        if node.get("recipeInstructions") and any(
+            str(k).rpartition("/")[2] == "Recipe" for k in kinds
+        ):
             return node
         for value in node.values():
             if isinstance(value, (dict, list)) and (found := _find_recipe(value)):
@@ -100,13 +103,21 @@ def parse(source: str) -> tuple[dict[str, Any] | None, str]:
             recipe = _find_recipe(json.loads(block, strict=False))
         except ValueError, RecursionError:
             continue
-        if recipe and recipe.get("recipeInstructions"):
+        if recipe:
             data = {k: recipe[k] for k in KEEP if recipe.get(k)}
             return data, json.dumps(data, ensure_ascii=False)[:MAX_TEXT]
     text = "\n".join(page.text)[:MAX_TEXT]
     if len(text) < MIN_TEXT:
         raise ReadError("unreadable")
     return None, text
+
+
+def _charset(raw: bytes) -> str:
+    """Return the encoding the page itself names, as older sites do."""
+    found = re.search(
+        rb"<meta[^>]+charset=[\"']?\s*([\w-]+)", raw[:4096], re.IGNORECASE
+    )
+    return found[1].decode() if found else "utf-8"
 
 
 async def async_read(
@@ -126,11 +137,11 @@ async def async_read(
                 raw += chunk
                 if len(raw) > MAX_PAGE_BYTES:
                     break
-            charset = resp.charset or "utf-8"
+            charset = resp.charset
     except (aiohttp.ClientError, TimeoutError, ValueError) as err:
         raise ReadError("unreadable") from err
     try:
-        source = raw.decode(charset, "replace")
+        source = raw.decode(charset or _charset(raw), "replace")
     except LookupError:
         source = raw.decode("utf-8", "replace")
     return await hass.async_add_executor_job(parse, source)

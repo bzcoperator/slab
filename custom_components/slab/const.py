@@ -3,7 +3,7 @@
 from typing import Final
 
 DOMAIN: Final = "slab"
-VERSION: Final = "0.1.0"
+VERSION: Final = "0.1.1"
 
 EVENT_SHARE: Final = "mobile_app.share"
 
@@ -39,5 +39,7 @@ DEFAULTS: Final = {
 
 # Text shared from a browser that is longer than this is a recipe, not a caption
 MIN_TEXT: Final = 300
+# Without a link, a shorter selection is a recipe too
+MIN_TEXT_ALONE: Final = 80
 MAX_TEXT: Final = 60_000
 MAX_PAGE_BYTES: Final = 5_000_000
