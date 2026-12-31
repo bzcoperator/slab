@@ -68,7 +68,9 @@ To open your recipes without the phone, use the action `slab.show_recipes` in an
 
 ## When it doesn't work
 
-**The site blocks Home Assistant.** Some do, and Slab doesn't try to sneak past them. Your phone tells you. Select the recipe text on the page and share that instead.
+If a shared recipe doesn't make it to the display, the phone you shared it from gets a notification that says why. When everything works, it stays quiet. The Home Assistant app needs permission to send notifications, and you can turn them off under **Configure**.
+
+**The site blocks Home Assistant.** Some do, and Slab doesn't try to sneak past them. Select the recipe text on the page and share that instead.
 
 **The display stays blank.** It has to reach Home Assistant over your home network, not through a public address. Fill in the local address under **Configure**.
 
