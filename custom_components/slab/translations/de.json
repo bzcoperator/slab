@@ -1,0 +1,102 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Teile ein Rezept aus der Home Assistant-App auf deinem Handy und koche es Schritt für Schritt am Display.",
+        "data": {
+          "display": "Display",
+          "ai_task": "KI"
+        },
+        "data_description": {
+          "display": "Ein Google Cast-Display, zum Beispiel ein Nest Hub.",
+          "ai_task": "Schreibt Rezepte in kurze Schritte um. Leer lassen, um die Standard-KI von Home Assistant zu verwenden."
+        }
+      },
+      "reconfigure": {
+        "data": {
+          "display": "Display",
+          "ai_task": "KI"
+        },
+        "data_description": {
+          "display": "Ein Google Cast-Display, zum Beispiel ein Nest Hub.",
+          "ai_task": "Schreibt Rezepte in kurze Schritte um. Leer lassen, um die Standard-KI von Home Assistant zu verwenden."
+        }
+      }
+    },
+    "error": {
+      "no_default_ai": "Home Assistant hat noch keine Standard-KI. Wähle hier eine aus."
+    },
+    "abort": {
+      "reconfigure_successful": "Gespeichert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "units": "Einheiten",
+          "recipe_language": "Rezepte übersetzen in",
+          "language": "Sprache auf dem Display",
+          "keep": "Rezepte behalten",
+          "idle_hours": "Zurück zur Uhr nach",
+          "volume": "Timer-Ton",
+          "shares": "Von Handys geteilte Rezepte öffnen",
+          "phones": "Nur von diesen Handys",
+          "notify": "Das Handy benachrichtigen, wenn etwas nicht klappt",
+          "url": "Adresse von Home Assistant"
+        },
+        "data_description": {
+          "recipe_language": "Leer lassen, um jedes Rezept in seiner Sprache zu behalten.",
+          "keep": "Rezepte mit Stern bleiben immer erhalten, zusätzlich zu diesen.",
+          "idle_hours": "Ohne Berührung. Mitten in einem Rezept wartet es mindestens 4 Stunden, und ein laufender Timer hält es offen.",
+          "volume": "0 schaltet den Ton aus.",
+          "phones": "Leer lassen für alle Handys mit der Home Assistant-App.",
+          "url": "Leer lassen, um sie automatisch zu finden. Ausfüllen, wenn das Display leer bleibt, zum Beispiel http://192.168.1.10:8123."
+        }
+      }
+    },
+    "error": {
+      "bad_address": "Gib nur die Adresse ein, zum Beispiel http://192.168.1.10:8123."
+    }
+  },
+  "selector": {
+    "units": {
+      "options": {
+        "metric": "Metrisch",
+        "original": "Wie im Rezept"
+      }
+    },
+    "show": {
+      "options": {
+        "list": "Rezeptliste",
+        "newest": "Neuestes Rezept"
+      }
+    }
+  },
+  "services": {
+    "show_recipes": {
+      "name": "Rezepte anzeigen",
+      "description": "Öffnet deine Rezepte auf dem Display.",
+      "fields": {
+        "show": {
+          "name": "Anzeigen",
+          "description": "Was geöffnet werden soll."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "display_unavailable": {
+      "message": "{display} ist nicht verfügbar."
+    },
+    "display_failed": {
+      "message": "{display} hat die Seite nicht geöffnet."
+    },
+    "no_address": {
+      "message": "Home Assistant kennt seine eigene Adresse nicht. Trage sie in den Einstellungen von Slab ein."
+    },
+    "not_set_up": {
+      "message": "Slab ist nicht eingerichtet."
+    }
+  }
+}

@@ -13,6 +13,7 @@ from homeassistant import config_entries
 from homeassistant.core import Context
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import translation
 from pychromecast.error import RequestFailed, UnsupportedNamespace
 
 from custom_components.slab import ai as ai_module
@@ -118,19 +119,42 @@ async def test_reconfigure_keeps_the_address(hass, entry):
     assert (entry.data["token"], entry.data["ai_task"]) == ("secret", "ai_task.other")
 
 
+async def test_settings_in_every_language(hass, entry):
+    """Home Assistant finds our texts, and shows them in the language of the person."""
+    seen = set()
+    for language in LANGUAGES:
+        texts = await translation.async_get_translations(
+            hass, language, "options", ["slab"]
+        )
+        seen.add(texts["component.slab.options.step.init.data.keep"])
+    assert len(seen) == len(LANGUAGES)
+
+
 def test_translations_match():
     import custom_components.slab as c
 
-    def keys(x):
-        return {k: keys(v) for k, v in x.items()} if isinstance(x, dict) else None
+    def leaves(x, path=""):
+        if isinstance(x, dict):
+            return {
+                k: v
+                for key, value in x.items()
+                for k, v in leaves(value, f"{path}.{key}").items()
+            }
+        return {path: x}
 
-    en, pt = (
-        json.loads(
-            (Path(c.__file__).parent / f"translations/{n}.json").read_text("utf-8")
-        )
-        for n in ("en", "pt")
-    )
-    assert keys(en) == keys(pt)
+    folder = Path(c.__file__).parent / "translations"
+    settings = {
+        p.stem: leaves(json.loads(p.read_text("utf-8"))) for p in folder.glob("*.json")
+    }
+    assert (
+        settings.keys() == LANGUAGES.keys()
+    )  # what the display speaks, the settings speak
+    for texts in settings.values():
+        assert texts.keys() == settings["en"].keys()
+        for key, english in settings["en"].items():
+            assert texts[key].strip() and re.findall(
+                r"{\w+}|http\S+\d", texts[key]
+            ) == re.findall(r"{\w+}|http\S+\d", english)
     assert TEXTS.keys() == LANGUAGES.keys()
     for texts in TEXTS.values():
         assert texts.keys() == TEXTS["en"].keys() and all(texts.values())

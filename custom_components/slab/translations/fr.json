@@ -1,0 +1,102 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Partagez une recette depuis l’application Home Assistant de votre téléphone et cuisinez étape par étape sur votre écran.",
+        "data": {
+          "display": "Écran",
+          "ai_task": "IA"
+        },
+        "data_description": {
+          "display": "Un écran Google Cast, comme un Nest Hub.",
+          "ai_task": "Réécrit les recettes en étapes courtes. Laissez vide pour utiliser l’IA par défaut de Home Assistant."
+        }
+      },
+      "reconfigure": {
+        "data": {
+          "display": "Écran",
+          "ai_task": "IA"
+        },
+        "data_description": {
+          "display": "Un écran Google Cast, comme un Nest Hub.",
+          "ai_task": "Réécrit les recettes en étapes courtes. Laissez vide pour utiliser l’IA par défaut de Home Assistant."
+        }
+      }
+    },
+    "error": {
+      "no_default_ai": "Home Assistant n’a pas encore d’IA par défaut. Choisissez-en une ici."
+    },
+    "abort": {
+      "reconfigure_successful": "Enregistré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "units": "Unités",
+          "recipe_language": "Traduire les recettes en",
+          "language": "Langue de l’écran",
+          "keep": "Recettes à conserver",
+          "idle_hours": "Revenir à l’horloge après",
+          "volume": "Son des minuteurs",
+          "shares": "Ouvrir les recettes partagées depuis les téléphones",
+          "phones": "Seulement depuis ces téléphones",
+          "notify": "Prévenir le téléphone en cas de problème",
+          "url": "Adresse de Home Assistant"
+        },
+        "data_description": {
+          "recipe_language": "Laissez vide pour garder chaque recette dans sa langue.",
+          "keep": "Les recettes avec une étoile sont toujours conservées, en plus de celles-ci.",
+          "idle_hours": "Sans contact avec l’écran. Au milieu d’une recette, il attend au moins 4 heures, et un minuteur en cours la garde ouverte.",
+          "volume": "0 coupe le son.",
+          "phones": "Laissez vide pour tous les téléphones avec l’application Home Assistant.",
+          "url": "Laissez vide pour la trouver automatiquement. Remplissez ce champ si l’écran reste vide, par exemple http://192.168.1.10:8123."
+        }
+      }
+    },
+    "error": {
+      "bad_address": "Saisissez uniquement l’adresse, par exemple http://192.168.1.10:8123."
+    }
+  },
+  "selector": {
+    "units": {
+      "options": {
+        "metric": "Métriques",
+        "original": "Comme dans la recette"
+      }
+    },
+    "show": {
+      "options": {
+        "list": "Liste des recettes",
+        "newest": "Recette la plus récente"
+      }
+    }
+  },
+  "services": {
+    "show_recipes": {
+      "name": "Afficher les recettes",
+      "description": "Ouvre vos recettes sur l’écran.",
+      "fields": {
+        "show": {
+          "name": "Afficher",
+          "description": "Ce qu’il faut ouvrir."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "display_unavailable": {
+      "message": "{display} n’est pas disponible."
+    },
+    "display_failed": {
+      "message": "{display} n’a pas ouvert la page."
+    },
+    "no_address": {
+      "message": "Home Assistant ne connaît pas sa propre adresse. Indiquez-la dans les paramètres de Slab."
+    },
+    "not_set_up": {
+      "message": "Slab n’est pas configuré."
+    }
+  }
+}

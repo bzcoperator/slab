@@ -1,0 +1,102 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Comparte una receta desde la app de Home Assistant en tu móvil y cocínala paso a paso en la pantalla.",
+        "data": {
+          "display": "Pantalla",
+          "ai_task": "IA"
+        },
+        "data_description": {
+          "display": "Una pantalla con Google Cast, como un Nest Hub.",
+          "ai_task": "Reescribe las recetas en pasos cortos. Déjalo vacío para usar la IA predeterminada de Home Assistant."
+        }
+      },
+      "reconfigure": {
+        "data": {
+          "display": "Pantalla",
+          "ai_task": "IA"
+        },
+        "data_description": {
+          "display": "Una pantalla con Google Cast, como un Nest Hub.",
+          "ai_task": "Reescribe las recetas en pasos cortos. Déjalo vacío para usar la IA predeterminada de Home Assistant."
+        }
+      }
+    },
+    "error": {
+      "no_default_ai": "Home Assistant todavía no tiene una IA predeterminada. Elige una aquí."
+    },
+    "abort": {
+      "reconfigure_successful": "Guardado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "units": "Unidades",
+          "recipe_language": "Traducir las recetas a",
+          "language": "Idioma en la pantalla",
+          "keep": "Recetas que se guardan",
+          "idle_hours": "Volver al reloj después de",
+          "volume": "Sonido de los temporizadores",
+          "shares": "Abrir las recetas compartidas desde móviles",
+          "phones": "Solo desde estos móviles",
+          "notify": "Avisar al móvil cuando algo falle",
+          "url": "Dirección de Home Assistant"
+        },
+        "data_description": {
+          "recipe_language": "Déjalo vacío para mantener cada receta en su idioma.",
+          "keep": "Las recetas con estrella se guardan siempre, además de estas.",
+          "idle_hours": "Sin tocar la pantalla. A mitad de una receta espera al menos 4 horas, y un temporizador en marcha la mantiene abierta.",
+          "volume": "0 desactiva el sonido.",
+          "phones": "Déjalo vacío para todos los móviles con la app de Home Assistant.",
+          "url": "Déjalo vacío para encontrarla automáticamente. Rellénalo si la pantalla se queda en blanco, por ejemplo http://192.168.1.10:8123."
+        }
+      }
+    },
+    "error": {
+      "bad_address": "Introduce solo la dirección, por ejemplo http://192.168.1.10:8123."
+    }
+  },
+  "selector": {
+    "units": {
+      "options": {
+        "metric": "Métricas",
+        "original": "Como en la receta"
+      }
+    },
+    "show": {
+      "options": {
+        "list": "Lista de recetas",
+        "newest": "Receta más reciente"
+      }
+    }
+  },
+  "services": {
+    "show_recipes": {
+      "name": "Mostrar recetas",
+      "description": "Abre tus recetas en la pantalla.",
+      "fields": {
+        "show": {
+          "name": "Mostrar",
+          "description": "Qué abrir."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "display_unavailable": {
+      "message": "{display} no está disponible."
+    },
+    "display_failed": {
+      "message": "{display} no abrió la página."
+    },
+    "no_address": {
+      "message": "Home Assistant no conoce su propia dirección. Indícala en los ajustes de Slab."
+    },
+    "not_set_up": {
+      "message": "Slab no está configurado."
+    }
+  }
+}

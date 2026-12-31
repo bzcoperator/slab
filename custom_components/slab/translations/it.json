@@ -1,0 +1,102 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Condividi una ricetta dall’app Home Assistant sul telefono e cucinala passo dopo passo sullo schermo.",
+        "data": {
+          "display": "Schermo",
+          "ai_task": "IA"
+        },
+        "data_description": {
+          "display": "Uno schermo Google Cast, come un Nest Hub.",
+          "ai_task": "Riscrive le ricette in passi brevi. Lascia vuoto per usare l’IA predefinita di Home Assistant."
+        }
+      },
+      "reconfigure": {
+        "data": {
+          "display": "Schermo",
+          "ai_task": "IA"
+        },
+        "data_description": {
+          "display": "Uno schermo Google Cast, come un Nest Hub.",
+          "ai_task": "Riscrive le ricette in passi brevi. Lascia vuoto per usare l’IA predefinita di Home Assistant."
+        }
+      }
+    },
+    "error": {
+      "no_default_ai": "Home Assistant non ha ancora un’IA predefinita. Scegline una qui."
+    },
+    "abort": {
+      "reconfigure_successful": "Salvato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "units": "Unità",
+          "recipe_language": "Traduci le ricette in",
+          "language": "Lingua sullo schermo",
+          "keep": "Ricette da conservare",
+          "idle_hours": "Torna all’orologio dopo",
+          "volume": "Suono dei timer",
+          "shares": "Apri le ricette condivise dai telefoni",
+          "phones": "Solo da questi telefoni",
+          "notify": "Avvisa il telefono quando qualcosa non va",
+          "url": "Indirizzo di Home Assistant"
+        },
+        "data_description": {
+          "recipe_language": "Lascia vuoto per mantenere ogni ricetta nella sua lingua.",
+          "keep": "Le ricette con la stella vengono sempre conservate, oltre a queste.",
+          "idle_hours": "Senza toccare lo schermo. A metà di una ricetta aspetta almeno 4 ore, e un timer in corso la tiene aperta.",
+          "volume": "0 disattiva il suono.",
+          "phones": "Lascia vuoto per tutti i telefoni con l’app Home Assistant.",
+          "url": "Lascia vuoto per trovarlo automaticamente. Compilalo se lo schermo resta vuoto, per esempio http://192.168.1.10:8123."
+        }
+      }
+    },
+    "error": {
+      "bad_address": "Inserisci solo l’indirizzo, per esempio http://192.168.1.10:8123."
+    }
+  },
+  "selector": {
+    "units": {
+      "options": {
+        "metric": "Metriche",
+        "original": "Come nella ricetta"
+      }
+    },
+    "show": {
+      "options": {
+        "list": "Elenco delle ricette",
+        "newest": "Ricetta più recente"
+      }
+    }
+  },
+  "services": {
+    "show_recipes": {
+      "name": "Mostra le ricette",
+      "description": "Apre le tue ricette sullo schermo.",
+      "fields": {
+        "show": {
+          "name": "Mostra",
+          "description": "Che cosa aprire."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "display_unavailable": {
+      "message": "{display} non è disponibile."
+    },
+    "display_failed": {
+      "message": "{display} non ha aperto la pagina."
+    },
+    "no_address": {
+      "message": "Home Assistant non conosce il proprio indirizzo. Inseriscilo nelle impostazioni di Slab."
+    },
+    "not_set_up": {
+      "message": "Slab non è configurato."
+    }
+  }
+}

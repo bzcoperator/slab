@@ -8,7 +8,7 @@ Four new languages, and important fixes for timers and amounts. If you cook from
 
 ### New
 
-- The display now also speaks German, Spanish, French and Italian. Choose the language under **Configure**.
+- Slab now also speaks German, Spanish, French and Italian, on the display and in its settings. Choose the language of the display under **Configure**.
 - Timers and spoon measures are recognised in recipes in Spanish, French, German, Italian and Dutch.
 
 ### Fixes

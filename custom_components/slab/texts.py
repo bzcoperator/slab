@@ -182,7 +182,7 @@ TEXTS: Final[dict[str, dict[str, str]]] = {
         "edit": "Modifier",
         "done": "OK",
         "open": "Ouvrir",
-        "new": "Nouveau",
+        "new": "Nouvelle",
         "next": "Ensuite",
         "all_done": "C’est prêt",
         "back_to": "Retour à",
@@ -210,7 +210,7 @@ TEXTS: Final[dict[str, dict[str, str]]] = {
     "it": {
         "start": "Inizia",
         "next_step": "Prossimo passo",
-        "finish": "Finito",
+        "finish": "Termina",
         "all_recipes": "Ricette",
         "step": "Passo",
         "again": "Ricomincia",
