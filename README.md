@@ -10,8 +10,6 @@ Now I find a recipe on a website, tap share and pick Home Assistant. A few secon
 
 ![Slab on a Nest Hub in a kitchen, on step 2 of a recipe](images/kitchen.jpg)
 
-<sub>The kitchen is a mockup. The screen is real.</sub>
-
 ## What it does to a recipe
 
 This is how recipes are usually written:
@@ -26,15 +24,16 @@ It reads the recipe from the page, leaves out the chatter, and has the AI you se
 
 ## Things I wanted while cooking
 
-- **Amounts where you need them.** Each step shows how much goes in, so there's no scrolling back to the ingredient list.
-- **Timers inside the step.** Tap the 25 min and it starts. It keeps counting on screen while you move on to the next step.
-- **No interruptions.** Share another recipe while you're cooking and it waits in a small bar until you want it.
-- **Half or triple.** Scale the amounts before you start. Oven times stay as they are.
-- **The last ten recipes.** Star the good ones and they stay.
-
-| Before you start | Your recipes |
-|---|---|
-| ![Ingredients to get ready](images/get-ready.png) | ![Recent recipes](images/recipes.png) |
+| Everything out first | Timers that stay with you |
+|:---:|:---:|
+| ![Checklist of ingredients, with the amounts doubled](images/get-ready.png) | ![Step 3, with the timer of step 2 still counting](images/timer.png) |
+| Tick things off as you find them. Cook half, double or triple, and the amounts follow. Oven times stay as they are. | Tap the time in a step and it starts. It keeps counting while you move on to the next step. |
+| **The whole list, one tap away** | **No interruptions** |
+| ![Ingredients in a panel next to the step](images/ingredients.png) | ![A bar offers the new recipe below the step](images/share.png) |
+| Each step shows how much goes in, so you rarely need it. It's there when you do. | Share another recipe while you're cooking and it waits in a small bar until you want it. |
+| **The last ten recipes** | **In Portuguese too** |
+| ![List of recent and starred recipes](images/recipes.png) | ![A step of a tomato rice recipe in Portuguese](images/portuguese.png) |
+| Star the good ones and they stay. A recipe you're halfway through is blue, and opens where you left it. | The screen speaks English or Portuguese. Recipes stay in their own language, or get translated. |
 
 It's not a recipe manager. There's no library to look after and no other app to run.
 
