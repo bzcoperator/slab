@@ -8,7 +8,9 @@ For over four years, my Nest Hub showed me the time. That was it. Meanwhile I wa
 
 Now I find a recipe on a website, tap share and pick Home Assistant. A few seconds later it's on the Hub, and I can put the phone away.
 
-![Slab on step 2 of a recipe](images/cooking.png)
+![Slab on a Nest Hub in a kitchen, on step 2 of a recipe](images/kitchen.jpg)
+
+<sub>The kitchen is a mockup. The screen is real.</sub>
 
 ## What it does to a recipe
 
@@ -16,7 +18,11 @@ This is how recipes are usually written:
 
 > Tip the potatoes into your largest roasting tray, drizzle over 2 tablespoons of the olive oil, then add the garlic and a teaspoon of the salt and give everything a really good toss (I use my hands for this!). Pop the tray in the oven for 25 minutes, and in the meantime you can get on with the chicken.
 
-The screen above is the same step in Slab. It reads the recipe from the page, leaves out the chatter, and has the AI you set up in Home Assistant rewrite it as short steps. Cups and ounces become grams, unless you tell it not to.
+This is the same step in Slab:
+
+![The same step on the display, with a timer button and the amounts](images/cooking.png)
+
+It reads the recipe from the page, leaves out the chatter, and has the AI you set up in Home Assistant rewrite it as short steps. Cups and ounces become grams, unless you tell it not to.
 
 ## Things I wanted while cooking
 
