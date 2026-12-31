@@ -31,9 +31,9 @@ It reads the recipe from the page, leaves out the chatter, and has the AI you se
 | **The whole list, one tap away** | **No interruptions** |
 | ![Ingredients in a panel next to the step](images/ingredients.png) | ![A bar offers the new recipe below the step](images/share.png) |
 | Each step shows how much goes in, so you rarely need it. It's there when you do. | Share another recipe while you're cooking and it waits in a small bar until you want it. |
-| **The last ten recipes** | **In Portuguese too** |
+| **The last ten recipes** | **Recipes in your language** |
 | ![List of recent and starred recipes](images/recipes.png) | ![A step of a tomato rice recipe in Portuguese](images/portuguese.png) |
-| Star the good ones and they stay. A recipe you're halfway through is blue, and opens where you left it. | The screen speaks English or Portuguese. Recipes stay in their own language, or get translated. |
+| Star the good ones and they stay. A recipe you're halfway through is blue, and opens where you left it. | Recipes stay in the language they were written in, or get translated to yours. The buttons are in English or Portuguese for now. |
 
 It's not a recipe manager. There's no library to look after and no other app to run.
 
@@ -71,6 +71,8 @@ To open your recipes without the phone, use the action `slab.show_recipes` in an
 **The site blocks Home Assistant.** Some do, and Slab doesn't try to sneak past them. Your phone tells you. Select the recipe text on the page and share that instead.
 
 **The display stays blank.** It has to reach Home Assistant over your home network, not through a public address. Fill in the local address under **Configure**.
+
+**A step has no timer button.** Slab finds times written in English, Portuguese and Spanish. In other languages the recipe works, but most timers don't show up yet. Translating recipes to one of those three, under **Configure**, gets around it.
 
 **The AI got something wrong.** It happens. Check any temperature or time that matters for food safety against the original.
 
