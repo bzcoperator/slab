@@ -341,8 +341,6 @@ class PageBuilder:
         text = self.text
         ingredients = lines(data.get("ingredients"))
         steps = split_steps(lines(data.get("steps")))
-        if not ingredients or not steps:
-            raise ValueError("a recipe needs ingredients and steps")
         title = html.escape(str(data.get("title") or text["notice"]))
         time_text, servings = (
             html.escape(str(data.get(k) or "")) for k in ("time", "servings")

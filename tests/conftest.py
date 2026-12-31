@@ -33,16 +33,14 @@ async def ready(hass):
     hass.config.components.add("cast")
     assert await async_setup_component(hass, "ai_task", {})
     hass.config.internal_url = "http://192.168.1.10:8123"
-    cast = MagicMock()
-    cast.log = []
-    entity = MagicMock(_chromecast=cast)
+    entity = MagicMock()
     hass.states.async_set(DISPLAY, "off")
     with patch.object(
         hass.data[DATA_INSTANCES]["media_player"],
         "get_entity",
         lambda e: entity if e == DISPLAY else None,
     ):
-        yield cast
+        yield
 
 
 @pytest.fixture

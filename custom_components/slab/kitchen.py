@@ -40,7 +40,7 @@ from .display import async_open
 from .page import PageBuilder
 from .reader import ReadError, as_on_site, async_read
 from .recipes import Recipes
-from .texts import LANGUAGES, TEXTS
+from .texts import TEXTS
 
 _LOGGER = logging.getLogger(__name__)
 MOBILE_APP = "mobile_app"
@@ -72,8 +72,6 @@ class Kitchen:
         self.hass = hass
         self.entry = entry
         self.options = {**DEFAULTS, **entry.options}
-        if self.options[CONF_LANGUAGE] not in LANGUAGES:
-            self.options[CONF_LANGUAGE] = DEFAULTS[CONF_LANGUAGE]
         self.text = TEXTS[self.options[CONF_LANGUAGE]]
         self.recipes = Recipes(hass, int(self.options[CONF_KEEP]))
         self.base = f"/api/{DOMAIN}/{entry.data[CONF_TOKEN]}"
