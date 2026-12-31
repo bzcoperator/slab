@@ -4,13 +4,12 @@ A display can't log in, so the address holds a long random token instead. It giv
 to the recipes only, and only from the home network.
 """
 
+import logging
 from http import HTTPStatus
 from ipaddress import ip_address
-import logging
 from typing import TYPE_CHECKING
 
 from aiohttp import web
-
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.http import KEY_HASS, HomeAssistantView
 from homeassistant.helpers.network import is_cloud_connection
@@ -42,7 +41,10 @@ def _kitchen(request: web.Request, token: str) -> Kitchen:
         if entry.runtime_data.allows(token):
             if from_home(hass, request.remote):
                 return entry.runtime_data
-            _LOGGER.warning("Refused to open a recipe page from outside the home network (%s)", request.remote)
+            _LOGGER.warning(
+                "Refused to open a recipe page from outside the home network (%s)",
+                request.remote,
+            )
     raise web.HTTPNotFound
 
 
@@ -73,8 +75,16 @@ class RecipesView(HomeAssistantView):
         """List the recipes."""
         recipes = _kitchen(request, token).recipes.all
         return self.json(
-            [{"id": e["id"], "title": e["data"]["title"], "time": e["data"].get("time") or "",
-              "at": e["at"], "star": e["star"]} for e in recipes],
+            [
+                {
+                    "id": e["id"],
+                    "title": e["data"]["title"],
+                    "time": e["data"].get("time") or "",
+                    "at": e["at"],
+                    "star": e["star"],
+                }
+                for e in recipes
+            ],
             headers=HEADERS,
         )
 

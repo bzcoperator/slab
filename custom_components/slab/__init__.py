@@ -1,20 +1,17 @@
 """Slab: share a recipe from your phone and cook from it on a smart display."""
 
 import probatio
-
-from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN, EVENT_SHARE
-from .kitchen import SlabEntry, Kitchen
+from .kitchen import Kitchen, SlabEntry
 from .recipes import Recipes
 from .views import PageView, RecipesView
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS: list[Platform] = []
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -25,12 +22,20 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def show_recipes(call: ServiceCall) -> None:
         entries = hass.config_entries.async_loaded_entries(DOMAIN)
         if not entries:
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_set_up")
-        await entries[0].runtime_data.async_show(recipe_list=call.data["show"] == "list")
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="not_set_up"
+            )
+        await entries[0].runtime_data.async_show(
+            recipe_list=call.data["show"] == "list"
+        )
 
     hass.services.async_register(
-        DOMAIN, "show_recipes", show_recipes,
-        probatio.Schema({probatio.Optional("show", default="list"): probatio.In(["list", "newest"])}),
+        DOMAIN,
+        "show_recipes",
+        show_recipes,
+        probatio.Schema(
+            {probatio.Optional("show", default="list"): probatio.In(["list", "newest"])}
+        ),
     )
     return True
 

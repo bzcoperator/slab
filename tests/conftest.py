@@ -9,9 +9,14 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 DISPLAY = "media_player.kitchen"
 RECIPE = {
-    "title": "Lemon potatoes", "servings": "4 servings", "time": "50 min",
+    "title": "Lemon potatoes",
+    "servings": "4 servings",
+    "time": "50 min",
     "ingredients": ["500 g potatoes", "2 tbsp olive oil"],
-    "steps": ["Toss the potatoes in the oil. || 500 g potatoes; 2 tbsp olive oil", "Roast 40 min at 200 °C fan."],
+    "steps": [
+        "Toss the potatoes in the oil. || 500 g potatoes; 2 tbsp olive oil",
+        "Roast 40 min at 200 °C fan.",
+    ],
 }
 
 
@@ -32,7 +37,11 @@ async def ready(hass):
     cast.log = []
     entity = MagicMock(_chromecast=cast)
     hass.states.async_set(DISPLAY, "off")
-    with patch.object(hass.data[DATA_INSTANCES]["media_player"], "get_entity", lambda e: entity if e == DISPLAY else None):
+    with patch.object(
+        hass.data[DATA_INSTANCES]["media_player"],
+        "get_entity",
+        lambda e: entity if e == DISPLAY else None,
+    ):
         yield cast
 
 
@@ -40,15 +49,22 @@ async def ready(hass):
 def opened():
     """What was sent to the display: (address, close first)."""
     calls = []
-    with patch("custom_components.slab.display._open", lambda cast, url, close: calls.append((url, close))):
+    with patch(
+        "custom_components.slab.display._open",
+        lambda cast, url, close: calls.append((url, close)),
+    ):
         yield calls
 
 
 @pytest.fixture
 async def entry(hass, ready, opened):
     """Slab, set up."""
-    entry = MockConfigEntry(domain="slab", title="Slab",
-                            data={"display": DISPLAY, "ai_task": "ai_task.test", "token": "secret"}, options={})
+    entry = MockConfigEntry(
+        domain="slab",
+        title="Slab",
+        data={"display": DISPLAY, "ai_task": "ai_task.test", "token": "secret"},
+        options={},
+    )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -69,10 +85,22 @@ async def phone(hass, ready):
     from homeassistant.helpers import device_registry as dr
     from pytest_homeassistant_custom_component.common import async_mock_service
 
-    phone = MockConfigEntry(domain="mobile_app", title="Pixel", data={
-        "device_id": "abc", "device_name": "Pixel", "webhook_id": "hook", "user_id": "me"})
+    phone = MockConfigEntry(
+        domain="mobile_app",
+        title="Pixel",
+        data={
+            "device_id": "abc",
+            "device_name": "Pixel",
+            "webhook_id": "hook",
+            "user_id": "me",
+        },
+    )
     phone.add_to_hass(hass)
-    phone.device = dr.async_get(hass).async_get_or_create(config_entry_id=phone.entry_id, identifiers={("mobile_app", "abc")})
-    hass.data["mobile_app"] = {"notify": MagicMock(registered_targets={"mobile_app_pixel": "hook"})}
+    phone.device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=phone.entry_id, identifiers={("mobile_app", "abc")}
+    )
+    hass.data["mobile_app"] = {
+        "notify": MagicMock(registered_targets={"mobile_app_pixel": "hook"})
+    }
     phone.messages = async_mock_service(hass, "notify", "mobile_app_pixel")
     return phone

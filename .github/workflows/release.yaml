@@ -1,0 +1,39 @@
+name: Release
+
+# Publishes the version in manifest.json, with its part of CHANGELOG.md as the notes.
+# Start it by hand: Actions > Release > Run workflow.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: release
+
+jobs:
+  validate:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/validate.yaml
+
+  release:
+    name: Publish
+    needs: validate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Publish the release
+        run: |
+          version="$(python3 .github/release_notes.py)"
+          python3 .github/release_notes.py notes.md
+          previous="$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[].tagName')"
+          if [ -n "$previous" ]; then
+            printf '\n**Full changelog:** https://github.com/%s/compare/%s...v%s\n' "$GITHUB_REPOSITORY" "$previous" "$version" >> notes.md
+          fi
+          flags=()
+          case "$version" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "v$version" --title "v$version" --notes-file notes.md --target "$GITHUB_SHA" "${flags[@]}"

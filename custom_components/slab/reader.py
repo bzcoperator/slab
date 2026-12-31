@@ -1,23 +1,33 @@
 """Reads a recipe from a web page."""
 
-from html import unescape
-from html.parser import HTMLParser
 import json
 import re
+from html import unescape
+from html.parser import HTMLParser
 from typing import Any
 
 import aiohttp
-
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import MAX_PAGE_BYTES, MAX_TEXT, MIN_TEXT, VERSION
 
 # Says honestly who is asking. Sites that refuse this are not worked around.
-HEADERS = {"User-Agent": f"HomeAssistant-Slab/{VERSION} (personal use)", "Accept": "text/html"}
+HEADERS = {
+    "User-Agent": f"HomeAssistant-Slab/{VERSION} (personal use)",
+    "Accept": "text/html",
+}
 REFUSED = (401, 402, 403, 429, 451, 503)
-KEEP = ("name", "recipeYield", "prepTime", "cookTime", "totalTime",
-        "recipeIngredient", "ingredients", "recipeInstructions")
+KEEP = (
+    "name",
+    "recipeYield",
+    "prepTime",
+    "cookTime",
+    "totalTime",
+    "recipeIngredient",
+    "ingredients",
+    "recipeInstructions",
+)
 
 
 class ReadError(Exception):
@@ -27,7 +37,17 @@ class ReadError(Exception):
 class _Page(HTMLParser):
     """Collects the visible text and the structured data."""
 
-    SKIP = {"script", "style", "noscript", "svg", "nav", "footer", "header", "form", "iframe"}
+    SKIP = {
+        "script",
+        "style",
+        "noscript",
+        "svg",
+        "nav",
+        "footer",
+        "header",
+        "form",
+        "iframe",
+    }
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -89,7 +109,9 @@ def parse(source: str) -> tuple[dict[str, Any] | None, str]:
     return None, text
 
 
-async def async_read(hass: HomeAssistant, url: str) -> tuple[dict[str, Any] | None, str]:
+async def async_read(
+    hass: HomeAssistant, url: str
+) -> tuple[dict[str, Any] | None, str]:
     """Fetch a page and find the recipe in it."""
     try:
         async with async_get_clientsession(hass).get(
@@ -129,12 +151,19 @@ def _steps(node: Any) -> list[str]:
 
 
 def _duration(value: Any) -> str:
-    match = re.fullmatch(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:[\d.]+S)?)?", str(value or "").strip())
+    match = re.fullmatch(
+        r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:[\d.]+S)?)?",
+        str(value or "").strip(),
+    )
     if not match:
         return ""
     days, hours, minutes = (int(x or 0) for x in match.groups())
     hours, minutes = divmod(days * 1440 + hours * 60 + minutes, 60)
-    return " ".join(p for p in (f"{hours} h" if hours else "", f"{minutes} min" if minutes else "") if p)
+    return " ".join(
+        p
+        for p in (f"{hours} h" if hours else "", f"{minutes} min" if minutes else "")
+        if p
+    )
 
 
 def as_on_site(data: dict[str, Any]) -> dict[str, Any] | None:
@@ -147,7 +176,15 @@ def as_on_site(data: dict[str, Any]) -> dict[str, Any] | None:
         "title": _clean(data.get("name")),
         "servings": _clean(servings),
         "time": _duration(data.get("totalTime")),
-        "ingredients": [x for i in (ingredients if isinstance(ingredients, list) else [ingredients]) if (x := _clean(i))],
+        "ingredients": [
+            x
+            for i in (ingredients if isinstance(ingredients, list) else [ingredients])
+            if (x := _clean(i))
+        ],
         "steps": _steps(data.get("recipeInstructions")),
     }
-    return recipe if recipe["title"] and recipe["ingredients"] and recipe["steps"] else None
+    return (
+        recipe
+        if recipe["title"] and recipe["ingredients"] and recipe["steps"]
+        else None
+    )
