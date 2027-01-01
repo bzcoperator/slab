@@ -2,6 +2,14 @@
 
 Slab uses [semantic versioning](https://semver.org): the last number goes up for fixes, the middle one for new features, and the first one when an update needs something from you.
 
+## 0.3.0
+
+Timers without a recipe.
+
+### New
+
+- The recipe list has a **Timer** button. Pick 1 to 60 minutes and it starts. You can run several, add a minute to any of them, and they stay on screen while you cook.
+
 ## 0.2.0
 
 Four new languages, and important fixes for timers and amounts. If you cook from recipes that say "1 1/2 hours", please update.

@@ -178,7 +178,7 @@ function drawTimers() {
     $('small', d).textContent = t.rid === R.id ? T.step + ' ' + (t.step + 1) : t.title;
     // The first tap shows the controls, the second goes to the step
     d.onclick = () => {
-      if (d.classList.contains('big')) return t.rid === R.id ? enter(t.step) : openRecipe(t.rid, t.step);
+      if (d.classList.contains('big')) return !t.rid ? d.classList.remove('big') : t.rid === R.id ? enter(t.step) : openRecipe(t.rid, t.step);
       all('.pill').forEach(q => q.classList.remove('big'));
       d.classList.add('big');
       setTimeout(() => { if (!$('.ask', d)) d.classList.remove('big'); }, 8000);
@@ -225,11 +225,14 @@ function day(at) {
 // The list lives inside a recipe page, so the cast session, sound and timers carry on
 function home(fresh, message) {
   editing = false;
+  quick(false);
   set('home', true);
   if (fresh !== undefined) $('#leave').classList.toggle('show', !fresh);
   $('#leave span').textContent = T.back_to + ' ' + document.title;
   tiles(message);
 }
+// The row of minutes for a timer without a recipe
+function quick(open) { $('#quick').classList.toggle('show', open); $('#timer').classList.toggle('main', open); }
 function leave() { set('home', false); R.cur === R.n ? restart() : show(); }
 function tiles(message) {
   const box = $('#tiles'), say = text => { box.innerHTML = '<p></p>'; $('p', box).textContent = text; $('#edit').style.visibility = 'hidden'; };
@@ -353,6 +356,15 @@ function start() {
   $('#all').onclick = $('#more').onclick = () => home(false);
   $('#leave').onclick = leave;
   $('#edit').onclick = () => { editing = !editing; tiles(); };
+  $('#timer').onclick = () => quick(!$('#quick').classList.contains('show'));
+  all('#quick button').forEach(b => {
+    b.onclick = () => {
+      timers.push({end: now() + b.dataset.m * 60000, rid: '', title: b.dataset.m + ' min'});
+      quick(false);
+      drawTimers();
+      save();
+    };
+  });
   drawTimers();
   setScale(R.scale);
   show();

@@ -121,6 +121,11 @@ svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2.
 #home h2{flex:1;font-size:30px}
 #home .top button{height:48px;padding:0 20px;font-size:19px}
 #home .clock{padding:7px 14px;background:var(--pan);font-size:24px}
+#timer svg{font-size:24px}
+#quick{display:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:10px}
+#quick.show{display:grid}
+#quick button{flex-direction:column;gap:0;height:84px;font-size:32px;font-weight:700;line-height:1.1}
+#quick small{color:var(--mut);font-size:17px;font-weight:400}
 #tiles{display:grid;flex:1;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(118px,auto);align-content:start;gap:10px;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:12px}
 #tiles li{display:flex;gap:8px;border-radius:12px;background:var(--pan)}
 #tiles .open{flex:1;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;padding:16px 20px;background:none;text-align:left}
@@ -148,6 +153,7 @@ body:not(.ready) #next .eta,.ready #back,.home #back,.home #next,.home #all,.hom
 .home footer:not(:has(#leave.show)):not(:has(.pill)){display:none}
 #timers{display:flex;gap:10px;max-width:62%;overflow-x:auto}
 #timers:empty{display:none}
+.home footer:not(:has(#leave.show)) #timers{max-width:none}
 #timers:has(.big) .pill:not(.big):not(.end){display:none}
 .pill{display:flex;flex:none;align-items:center;gap:12px;height:76px;padding:0 18px;border-radius:12px;background:var(--pan);cursor:pointer}
 .pill small{display:block;max-width:112px;color:var(--mut);font-size:17px}

@@ -306,6 +306,10 @@ def slug(title):
     return name or hashlib.sha1(title.encode()).hexdigest()[:12]
 
 
+# Minutes offered on the home screen. +1 on a running timer covers the rest.
+QUICK = (1, 3, 5, 10, 15, 20, 30, 45, 60)
+
+
 class PageBuilder:
     """Builds pages with one set of settings. Reads its files once, so create it outside the event loop."""
 
@@ -396,7 +400,8 @@ class PageBuilder:
 <button id=reset>{text["again"]}</button></div>
 <button id=more>{text["all_recipes"]}</button></div></div>
 <div id=right>
-<div id=home><div class=top><h2>{text["recipes"]}</h2><button id=edit></button><span class=clock></span></div><ul id=tiles></ul></div>
+<div id=home><div class=top><h2>{text["recipes"]}</h2><button id=timer>{CLOCK}{text["timer"]}</button><button id=edit></button><span class=clock></span></div>
+<div id=quick>{"".join(f"<button data-m={m}>{m}<small>min</small></button>" for m in QUICK)}</div><ul id=tiles></ul></div>
 <div id=ready><div id=head><div><h1 class=cut>{title}</h1>
 <div class=meta>{meta}<span class=note>{text["not_scaled"]}</span><span class=clock></span></div></div>{scale}</div>
 <div id=pick><ul id=gather>{gather(ingredients)}</ul></div></div>

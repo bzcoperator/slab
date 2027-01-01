@@ -35,6 +35,8 @@ It reads the recipe from the page, leaves out the chatter, and has the AI you se
 | ![List of recent and starred recipes](images/recipes.png) | ![A step of a tomato rice recipe in Portuguese](images/portuguese.png) |
 | Star the good ones and they stay. A recipe you're halfway through is blue, and opens where you left it. | Recipes stay in the language they were written in, or get translated to yours. The buttons speak English, German, Spanish, French, Italian or Portuguese. |
 
+Need a timer for something else, like pasta or tea? Tap **Timer** above your recipes and pick the minutes. It rings as long as Slab is on the display.
+
 It's not a recipe manager. There's no library to look after and no other app to run.
 
 ## What you need

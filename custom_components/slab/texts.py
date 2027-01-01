@@ -13,6 +13,7 @@ LANGUAGES: Final = {
 
 TEXTS: Final[dict[str, dict[str, str]]] = {
     "en": {
+        "timer": "Timer",
         "start": "Start cooking",
         "next_step": "Next step",
         "finish": "Finish",
@@ -52,6 +53,7 @@ TEXTS: Final[dict[str, dict[str, str]]] = {
         "no_display": "The recipe is saved, but the display did not open it.",
     },
     "pt": {
+        "timer": "Temporizador",
         "start": "Começar",
         "next_step": "Próximo passo",
         "finish": "Terminar",
@@ -91,6 +93,7 @@ TEXTS: Final[dict[str, dict[str, str]]] = {
         "no_display": "A receita foi guardada, mas o ecrã não a abriu.",
     },
     "de": {
+        "timer": "Timer",
         "start": "Loskochen",
         "next_step": "Nächster Schritt",
         "finish": "Fertig",
@@ -130,6 +133,7 @@ TEXTS: Final[dict[str, dict[str, str]]] = {
         "no_display": "Das Rezept ist gespeichert, aber das Display hat es nicht geöffnet.",
     },
     "es": {
+        "timer": "Temporizador",
         "start": "Empezar",
         "next_step": "Siguiente paso",
         "finish": "Terminar",
@@ -169,6 +173,7 @@ TEXTS: Final[dict[str, dict[str, str]]] = {
         "no_display": "La receta está guardada, pero la pantalla no la abrió.",
     },
     "fr": {
+        "timer": "Minuteur",
         "start": "Commencer",
         "next_step": "Étape suivante",
         "finish": "Terminer",
@@ -208,6 +213,7 @@ TEXTS: Final[dict[str, dict[str, str]]] = {
         "no_display": "La recette est enregistrée, mais l’écran ne l’a pas ouverte.",
     },
     "it": {
+        "timer": "Timer",
         "start": "Inizia",
         "next_step": "Prossimo passo",
         "finish": "Termina",
